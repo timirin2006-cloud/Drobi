@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Школа зельеварения «Дробиус» — урок про дроби</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#2b1b4d;background:linear-gradient(160deg,#efe6ff,#d4f4ff);font-size:clamp(16px,2.1vw,24px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;gap:10px}
+header h1{margin:0;font-size:1.1em}
+#dots{display:flex;gap:6px}#dots i{width:12px;height:12px;border-radius:50%;background:#cdbdf2}#dots i.on{background:#7b4dff;transform:scale(1.3)}
+main{flex:1;overflow:auto;padding:0 20px 10px;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+h2{margin:.2em 0 .4em;font-size:1.6em}
+footer{display:flex;justify-content:space-between;padding:10px 20px}
+button{font:inherit;border:0;border-radius:14px;padding:.45em .9em;margin:3px;background:#fff;color:#2b1b4d;box-shadow:0 3px 0 #c3b0f0;cursor:pointer}
+button.on{background:#7b4dff;color:#fff;box-shadow:0 3px 0 #5230c0}
+button:disabled{opacity:.35;cursor:default}
+footer button{background:#2ec4b6;color:#fff;box-shadow:0 3px 0 #1d8f85;font-weight:700}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
+.c{text-align:center}.big{font-size:1.5em;font-weight:700}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em}
+.fr b{border-bottom:.1em solid currentColor;padding:0 .25em}.fr i{font-style:normal;padding:0 .25em}
+.card{background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 4px 0 #d9ccf7;max-width:420px}
+.card h3{margin:0 0 .3em}
+.rule{background:#f0e9ff;border:3px dashed #a98bff;border-radius:16px;padding:10px 16px;font-weight:700}
+.note{background:#e6fbf8;border-radius:12px;padding:8px 14px;margin:8px auto;max-width:760px}
+.pie{max-width:100%;height:auto}
+figure{margin:0;text-align:center}figcaption{font-weight:700}
+.sign{font-size:2em;font-weight:700}
+.bar{display:flex;flex:1;max-width:520px;min-width:200px;height:38px;border:3px solid #4b2e83;border-radius:10px;overflow:hidden;background:#f3f0ff}
+.bar span{flex:1;border-right:2px solid #4b2e83}.bar span:last-child{border:0}
+.bar span.x{background:repeating-linear-gradient(45deg,#ccc,#ccc 4px,#fff 4px,#fff 8px)}
+.rw{display:flex;align-items:center;gap:12px;margin:8px auto;max-width:820px}.lb{min-width:190px;text-align:right}
+.stp{background:#fff;border-radius:14px;padding:2px 8px}.stp b{display:inline-block;min-width:1.6em;text-align:center}
+.q{flex:1 1 360px}.ex{font-weight:700;min-height:1.3em}
+.ok{background:#4cc76b!important;color:#fff}.bad{background:#ff6b6b!important;color:#fff}
+.hero{font-size:6em;text-align:center}
+@media(max-width:600px){.lb{min-width:110px;font-size:.85em}}
+.bar{border-radius:10px 32px 32px 10px}.bar span[style]{box-shadow:inset 0 -9px 10px rgba(255,255,255,.35)}</style></head><body>
+<header><h1>🧪 Школа зельеварения «Дробиус»</h1><div id="dots"></div></header>
+<main id="m"></main>
+<footer><button id="pv">◀ Назад</button><button id="nx">Дальше ▶</button></footer>
+<script>
+const NS='http://www.w3.org/2000/svg',C0='#7b4dff',C1='#2ec4b6';
+const gcd=(a,b)=>b?gcd(b,a%b):a,lcm=(a,b)=>a*b/gcd(a,b);
+const fr=(a,b)=>`<span class="fr"><b>${a}</b><i>${b}</i></span>`;
+const $=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild};
+function pie(n,col,click,size=220){
+  const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','-108 -108 216 216');s.setAttribute('width',size);s.setAttribute('class','pie');
+  const R=100;
+  for(let i=0;i<n;i++){
+    let p;
+    if(n==1){p=document.createElementNS(NS,'circle');p.setAttribute('r',R)}
+    else{const a=2*Math.PI*i/n-Math.PI/2,b=2*Math.PI*(i+1)/n-Math.PI/2;
+      p=document.createElementNS(NS,'path');
+      p.setAttribute('d',`M0 0L${R*Math.cos(a)} ${R*Math.sin(a)}A${R} ${R} 0 0 1 ${R*Math.cos(b)} ${R*Math.sin(b)}Z`)}
+    p.setAttribute('fill',col(i)||'#f3f0ff');p.setAttribute('stroke','#4b2e83');p.setAttribute('stroke-width',3);p.setAttribute('stroke-linejoin','round');
+    if(click){p.style.cursor='pointer';p.onclick=()=>click(i)}
+    s.appendChild(p)}
+  return s}
+function barc(n,f){const d=document.createElement('div');d.className='bar';
+  for(let i=0;i<n;i++){const c=document.createElement('span'),v=f(i);if(v=='x')c.className='x';else if(v)c.style.background=v;d.appendChild(c)}return d}
+const stp=(lab,v,mn,mx,f)=>{const d=$(`<div class="stp"><span>${lab}</span><button>−</button><b>${v}</b><button>+</button></div>`);
+  const[m,p]=d.querySelectorAll('button');m.disabled=v<=mn;p.disabled=v>=mx;m.onclick=()=>f(v-1);p.onclick=()=>f(v+1);return d};
+const grp=(lab,opts,v,f)=>{const d=$(`<div class="stp"><span>${lab}</span></div>`);
+  opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;if(o==v)b.className='on';b.onclick=()=>f(o);d.appendChild(b)});return d};
+
+function s0(r){r.innerHTML=`<div class="hero">🧪</div><h2 class="c" style="font-size:2.4em">Школа зельеварения «Дробиус»</h2>
+<p class="c big">Урок математики: дроби, сложение и вычитание</p>
+<div class="row"><div class="card"><h3>Вы приняты в школу зельеварения!</h3><p>Чтобы получить диплом зельевара, пройдите 4 испытания:</p><p>1️⃣ Раздели котёл<br>2️⃣ Смешай зелья<br>3️⃣ Уравняй пробирки<br>4️⃣ Выпускной экзамен</p></div></div>`}
+
+function s1(r){let n=4,sel=new Set();
+  r.innerHTML=`<h2>Испытание 1. Раздели котёл</h2><p>Выбери, на сколько <b>равных</b> порций разлить зелье. Потом кликай по порциям — наполняй пробирки!</p><div class="row" id="ns"></div><div class="c" id="pz"></div><p class="big c" id="tx"></p>`;
+  const ns=r.querySelector('#ns'),pz=r.querySelector('#pz'),tx=r.querySelector('#tx');
+  function draw(){ns.innerHTML='';
+    [1,2,3,4,6,8,12].forEach(m=>{const b=document.createElement('button');b.textContent=m==1?'целая':'на '+m;b.className=m==n?'on':'';b.onclick=()=>{n=m;sel=new Set();draw()};ns.appendChild(b)});
+    pz.innerHTML='';pz.appendChild(pie(n,i=>sel.has(i)?C0:null,i=>{sel.has(i)?sel.delete(i):sel.add(i);draw()},Math.min(260,innerWidth-60)));
+    const k=sel.size;tx.innerHTML=k?`Взяли ${k} из ${n} равных порций → ${fr(k,n)}${k==n?' — весь котёл!':''}`:`Пока ничего не взяли: ${fr(0,n)}`}
+  draw()}
+
+function s2(r){r.innerHTML=`<h2>Что такое дробь?</h2><div class="row" id="p"></div><div class="row"><div class="card"><h3>🔽 Знаменатель (внизу)</h3>На сколько <b>равных</b> частей разрезали целое</div><div class="card"><h3>🔼 Числитель (вверху)</h3>Сколько таких частей взяли</div></div>
+<p class="c rule">Порции должны быть РАВНЫМИ! Иначе доза неверная — и зелье взорвётся 💥</p>`;
+  const w=$('<div class="row"></div>');w.appendChild(pie(8,i=>i<3?C0:null,null,200));w.appendChild($(`<div class="big" style="font-size:3.5em">${fr(3,8)}</div>`));
+  w.appendChild($('<div>3 части взяли,<br>8 частей всего</div>'));r.querySelector('#p').replaceWith(w)}
+
+function s3(r){let n=8,a=3,c=2,op='+';
+  r.innerHTML=`<h2>Испытание 2. Порции одного размера</h2><div class="row" id="ctl"></div><div class="row" id="fg"></div><p class="big c" id="eq"></p><p class="rule c">Знаменатель не меняем — порции те же! Складываем (вычитаем) только числители.</p>`;
+  const ctl=r.querySelector('#ctl'),fg=r.querySelector('#fg'),eq=r.querySelector('#eq');
+  function draw(){a=Math.min(a,n);const cm=op=='+'?n-a:a;c=Math.min(c,cm);
+    const sg=op=='+'?'+':'−',res=op=='+'?a+c:a-c;
+    ctl.innerHTML='';ctl.append(grp('',['+','−'],op,v=>{op=v;draw()}),stp('порций в котле',n,2,12,v=>{n=v;draw()}),stp(op=='+'?'1-я порция':'было',a,0,n,v=>{a=v;draw()}),stp(op=='+'?'2-я порция':'забрали',c,0,cm,v=>{c=v;draw()}));
+    const fig=(el,t)=>{const f=document.createElement('figure');f.append(el,$(`<figcaption>${t}</figcaption>`));return f};
+    const sgn=t=>$(`<div class="sign">${t}</div>`);
+    fg.innerHTML='';
+    fg.append(fig(pie(n,i=>i<a?C0:null,null,150),fr(a,n)),sgn(sg),fig(pie(n,i=>i<c?C1:null,null,150),fr(c,n)),sgn('='),
+      fig(pie(n,op=='+'?(i=>i<a?C0:i<a+c?C1:null):(i=>i<a-c?C0:null),null,150),fr(res,n)));
+    eq.innerHTML=`${fr(a,n)} ${sg} ${fr(c,n)} = ${fr(a+' '+sg+' '+c,n)} = ${fr(res,n)}`}
+  draw()}
+
+function calc(r,fixed){let S={a:1,b:2,c:1,d:3,op:'+'},step=fixed?0:3;const D=[2,3,4,6];
+  r.innerHTML=fixed?`<h2>Испытание 3. А если пробирки разные?</h2><p>Профессор велел смешать ${fr(1,2)} колбы зелья роста и ${fr(1,3)} колбы зелья невидимости. Сколько зелья получится?</p><div class="row" id="ctl"></div><div id="out"></div>`
+    :`<h2>Калькулятор зельевара</h2><div class="row" id="ctl"></div><div id="out"></div>`;
+  const ctl=r.querySelector('#ctl'),out=r.querySelector('#out');
+  function draw(){let{a,b,c,d,op}=S;a=Math.min(a,b);c=Math.min(c,d);S.a=a;S.c=c;
+    const N=lcm(b,d),a2=a*N/b,c2=c*N/d,sg=op=='+'?'+':'−',ok=op=='+'||a2>=c2,k=op=='+'?a2+c2:a2-c2;
+    ctl.innerHTML='';
+    if(fixed){const bt=document.createElement('button');bt.textContent=step<3?'Дальше по шагам ▶':'Сначала ↺';bt.className='on';bt.onclick=()=>{step=step<3?step+1:0;draw()};ctl.append(bt)}
+    else ctl.append(grp('',['+','−'],op,v=>{S.op=v;draw()}),grp('знам. 1-й',D,b,v=>{S.b=v;draw()}),grp('числ.',[...Array(b)].map((_,i)=>i+1),a,v=>{S.a=v;draw()}),grp('знам. 2-й',D,d,v=>{S.d=v;draw()}),grp('числ.',[...Array(d)].map((_,i)=>i+1),c,v=>{S.c=v;draw()}));
+    out.innerHTML='';
+    const row=(l,el)=>{const w=$(`<div class="rw"><span class="lb">${l}</span></div>`);w.appendChild(el);out.appendChild(w)};
+    row(fr(a,b),barc(b,i=>i<a?C0:null));row(sg+' '+fr(c,d),barc(d,i=>i<c?C1:null));
+    if(step>=1){out.append($(`<p class="note c">Порции разного размера смешивать нельзя! Переливаем всё в одинаковые мерные доли: ${N} — наименьшее общее кратное чисел ${b} и ${d}.</p>`));
+      row(`${fr(a,b)} = ${fr(a2,N)}`,barc(N,i=>i<a2?C0:null));row(`${fr(c,d)} = ${fr(c2,N)}`,barc(N,i=>i<c2?C1:null))}
+    if(step>=2){
+      if(!ok){out.append($('<p class="note c">Из меньшего большее не вычесть. Поменяй числа!</p>'))}
+      else{
+        if(op=='+')for(let q=0;q<Math.max(1,Math.ceil(k/N));q++)row(q?'':'вместе',barc(N,i=>{const j=q*N+i;return j<a2?C0:j<k?C1:null}));
+        else{row('вычли',barc(N,i=>i<a2-c2?C0:i<a2?'x':null));row('осталось',barc(N,i=>i<k?C0:null))}
+        out.append($(`<p class="big c">${fr(a2,N)} ${sg} ${fr(c2,N)} = ${fr(k,N)}</p>`))}}
+    if(step>=3&&ok){const g=gcd(k,N)||1,kk=k/g,nn=N/g;let t='';
+      if(g>1&&k>0)t+=`Сократим: ${fr(k,N)} = ${fr(kk,nn)}. `;
+      if(kk>nn){const w=Math.floor(kk/nn),rm=kk%nn;t+=`Это ${w} полная колба${rm?' и '+fr(rm,nn):''}. `}
+      out.append($(`<p class="note c">${t||'Сокращать нечего — ответ готов!'}</p>`))}}
+  draw()}
+const s4=r=>calc(r,true),s5=r=>calc(r,false);
+
+function s6(r){const Q=[
+  ['Котёл разлили на 8 равных порций, взяли 3. Какая дробь?',['3/8','8/3','5/8'],0,'3 взяли из 8 всего → 3/8'],
+  ['2/7 + 3/7 = ?',['5/14','5/7','6/7'],1,'Знаменатель не меняем: 2+3=5 → 5/7'],
+  ['5/9 − 2/9 = ?',['3/9 (= 1/3)','7/9','3/0'],0,'5−2=3 → 3/9, сократим: 1/3'],
+  ['1/2 + 1/4 = ?',['2/6','3/4','2/4'],1,'1/2 = 2/4, значит 2/4 + 1/4 = 3/4'],
+  ['5/6 − 1/3 = ?',['4/3','2/3','1/2'],2,'1/3 = 2/6, 5/6 − 2/6 = 3/6 = 1/2']];
+  let sc=0,dn=0;r.innerHTML=`<h2>Испытание 4. Выпускной экзамен</h2><div class="row" style="align-items:stretch" id="qs"></div><p class="big c" id="sc"></p>`;
+  const qs=r.querySelector('#qs'),scb=r.querySelector('#sc');
+  Q.forEach(([q,o,ci,ex],qi)=>{const d=$(`<div class="card q"><p><b>${qi+1}.</b> ${q}</p><div class="row"></div><p class="ex"></p></div>`);let done=0;
+    o.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(done)return;done=1;dn++;
+      if(i==ci){b.classList.add('ok');sc++}else{b.classList.add('bad');d.querySelectorAll('button')[ci].classList.add('ok')}
+      d.querySelector('.ex').textContent=ex;
+      if(dn==Q.length)scb.textContent=sc==5?'🏆 Мастер-зельевар! 5 из 5':`Правильных ответов: ${sc} из 5 ${sc>=4?'🧪 Отлично!':'— потренируйся ещё!'}`};
+      d.querySelector('.row').appendChild(b)});qs.appendChild(d)})}
+
+function s7(r){r.innerHTML=`<h2>Итоги: ты — зельевар! 🎉</h2><div class="row" style="align-items:stretch">
+<div class="card"><h3>Дробь</h3>${fr('сколько взяли','на сколько равных частей')}</div>
+<div class="card"><h3>Одинаковые знаменатели</h3>${fr(2,7)} + ${fr(3,7)} = ${fr(5,7)}<br>Числители складываем, знаменатель оставляем.</div>
+<div class="card"><h3>Разные знаменатели</h3>${fr(1,2)} + ${fr(1,3)} = ${fr(3,6)} + ${fr(2,6)} = ${fr(5,6)}<br>Сначала общий знаменатель!</div></div>
+<h3 class="c">Светофор: как ты понял тему?</h3><div class="row"><button style="background:#4cc76b;color:#fff">🟢 Всё понятно</button><button style="background:#ffd23f">🟡 Есть вопросы</button><button style="background:#ff6b6b;color:#fff">🔴 Нужна помощь</button></div>`}
+
+const S=[s0,s1,s2,s3,s4,s5,s6,s7];let i=0;
+const m=document.getElementById('m'),dots=document.getElementById('dots');
+S.forEach(()=>dots.appendChild(document.createElement('i')));
+function go(k){i=Math.max(0,Math.min(S.length-1,k));m.innerHTML='';m.style.animation='none';void m.offsetWidth;m.style.animation='';m.scrollTop=0;S[i](m);
+  dots.querySelectorAll('i').forEach((d,j)=>d.className=j==i?'on':'');
+  pv.disabled=i==0;nx.disabled=i==S.length-1}
+const pv=document.getElementById('pv'),nx=document.getElementById('nx');
+pv.onclick=()=>go(i-1);nx.onclick=()=>go(i+1);
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(i+1);if(e.key=='ArrowLeft')go(i-1)});
+go(0);
+</script></body></html>
